@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Complete Payment System | USSD & SMS Integration</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+      :root {
+            --primary: #6a11cb;
+            --secondary: #2575fc;
+            --success: #4caf50;
+            --warning: #ff9800;
+            --danger: #f44336;
+            --light: #f5f7fa;
+            --dark: #333;
+            --gray: #e0e0e0;
+            --mtn-yellow: #ffcc00;
+            --airtel-red: #e60000;
+            --orange: #ff6600;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--light) 0%, #e4edf5 100%);
+            color: var(--dark);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 25px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            border-radius: 15px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .payment-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .payment-form {
+            flex: 2;
+            min-width: 300px;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .payment-summary {
+            flex: 1;
+            min-width: 300px;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #444;
+            font-size: 1.05rem;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 14px 18px;
+            border: 1px solid var(--gray);
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(106, 17, 203, 0.2);
+            outline: none;
+        }
+
+        .payment-methods {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .payment-method {
+            flex: 1;
+            min-width: 120px;
+            text-align: center;
+            padding: 20px 15px;
+            border: 2px solid var(--gray);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        .payment-method:hover {
+            border-color: var(--primary);
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .payment-method.active {
+            border-color: var(--primary);
+            background: linear-gradient(135deg, rgba(106, 17, 203, 0.05) 0%, rgba(37, 117, 252, 0.05) 100%);
+            transform: translateY(-3px);
+        }
+
+        .payment-icon {
+            font-size: 30px;
+            margin-bottom: 12px;
+        }
+
+        .payment-name {
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        .mobile-money-providers {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .provider {
+            flex: 1;
+            text-align: center;
+            padding: 20px 15px;
+            border: 2px solid var(--gray);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        .provider:hover {
+            border-color: var(--primary);
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .provider.active {
+            border-color: var(--primary);
+            background: linear-gradient(135deg, rgba(106, 17, 203, 0.05) 0%, rgba(37, 117, 252, 0.05) 100%);
+            transform: translateY(-3px);
+        }
+
+        .provider-logo {
+            font-size: 40px;
+            margin-bottom: 12px;
+        }
+
+        .provider-name {
+            font-weight: 700;
+            font-size: 1.2rem;
+            margin-bottom: 8px;
+        }
+
+        .provider-code {
+            font-size: 1.1rem;
+            color: var(--primary);
+            font-weight: 600;
+            background: #f0f0f0;
+            padding: 5px 10px;
+            border-radius: 6px;
+            display: inline-block;
+            margin-top: 5px;
+        }
+
+        .payment-details {
+            display: none;
+            margin-top: 25px;
+            padding: 25px;
+            background-color: #f9f9f9;
+            border-radius: 12px;
+            border-left: 5px solid var(--primary);
+        }
+
+        .payment-details.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(106, 17, 203, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .summary-total {
+            display: flex;
+            justify-content: space-between;
+            padding: 20px 0;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--primary);
+            border-top: 2px dashed #ddd;
+            margin-top: 10px;
+        }
+
+        .success-message {
+            display: none;
+            text-align: center;
+            padding: 40px;
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+            border-radius: 15px;
+            margin-top: 30px;
+            border-left: 5px solid var(--success);
+        }
+
+        .success-icon {
+            font-size: 60px;
+            color: var(--success);
+            margin-bottom: 20px;
+        }
+
+        .instructions {
+            background: #f0f7ff;
+            padding: 25px;
+            border-radius: 12px;
+            margin-top: 30px;
+            border-left: 5px solid var(--secondary);
+        }
+
+        .instructions h3 {
+            margin-bottom: 15px;
+            color: var(--secondary);
+        }
+
+        .instructions ol {
+            margin-left: 20px;
+        }
+
+        .instructions li {
+            margin-bottom: 10px;
+            line-height: 1.7;
+        }
+
+        .info-box {
+            background: #fff8e1;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border-left: 5px solid var(--warning);
+        }
+
+        .info-box h4 {
+            color: #ff8f00;
+            margin-bottom: 10px;
+        }
+
+        .dial-code-display {
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            border-radius: 10px;
+            margin-top: 20px;
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+
+        .card-icons {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .card-icon {
+            font-size: 30px;
+            color: #555;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 15px;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+        }
+
+        /* USSD Simulation Styles */
+        .ussd-simulation {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .ussd-phone {
+            width: 320px;
+            height: 600px;
+            background: #222;
+            border-radius: 30px;
+            padding: 20px;
+            position: relative;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .ussd-screen {
+            background: #000;
+            height: 100%;
+            border-radius: 20px;
+            padding: 20px;
+            color: #fff;
+            font-family: monospace;
+            overflow-y: auto;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .ussd-header {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #fff;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .ussd-content {
+            line-height: 1.8;
+        }
+
+        .ussd-input {
+            background: transparent;
+            border: none;
+            color: #fff;
+            font-family: monospace;
+            font-size: 16px;
+            width: 100%;
+            margin-top: 10px;
+            outline: none;
+        }
+
+        .ussd-message {
+            background: #111;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border-left: 3px solid var(--success);
+        }
+
+        .close-ussd {
+            position: absolute;
+            top: 10px;
+            right: 20px;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            z-index: 1001;
+        }
+
+        /* SMS Notification Styles */
+        .sms-notification {
+            display: none;
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 300px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+            z-index: 1002;
+            overflow: hidden;
+            animation: slideInRight 0.5s ease;
+        }
+
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .sms-header {
+            padding: 12px 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: bold;
+            border-bottom: 1px solid #eee;
+        }
+
+        .sms-mtn {
+            background: linear-gradient(to right, var(--mtn-yellow), #ff9900);
+            color: #000;
+        }
+
+        .sms-airtel {
+            background: linear-gradient(to right, var(--airtel-red), #cc0000);
+            color: white;
+        }
+
+        .sms-orange {
+            background: linear-gradient(to right, var(--orange), #ff8533);
+            color: white;
+        }
+
+        .sms-body {
+            padding: 15px;
+            line-height: 1.5;
+        }
+
+        .sms-time {
+            font-size: 12px;
+            color: #888;
+            margin-top: 10px;
+            text-align: right;
+        }
+
+        .close-sms {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .phone-number-display {
+            background: #f0f7ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            border-left: 4px solid var(--secondary);
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            .payment-container {
+                flex-direction: column;
+            }
+            
+            .payment-methods, .mobile-money-providers, .form-row {
+                flex-direction: column;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+
+            .ussd-phone {
+                width: 90%;
+                height: 500px;
+            }
+
+            .sms-notification {
+                width: 90%;
+                right: 5%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-credit-card"></i> Forex City Channel Payments</h1>
+            <p class="subtitle">Pay securely with multiple payment options</p>
+        </header>
+
+        <div class="payment-container">
+            <div class="payment-form">
+                <h2><i class="fas fa-money-bill-wave"></i> Payment Details</h2>
+                
+                <div class="form-group">
+                    <label for="amount">Amount (USD)</label>
+                    <input type="number" id="amount" placeholder="Enter amount" min="1" value="60">
+                </div>
+
+                <div class="form-group">
+                    <label>Select Payment Method</label>
+                    <div class="payment-methods">
+                        <div class="payment-method" data-method="card">
+                            <div class="payment-icon" style="color: #1a237e;">
+                                <i class="far fa-credit-card"></i>
+                            </div>
+                            <div class="payment-name">Credit/Debit Card</div>
+                        </div>
+                        <div class="payment-method" data-method="paypal">
+                            <div class="payment-icon" style="color: #003087;">
+                                <i class="fab fa-paypal"></i>
+                            </div>
+                            <div class="payment-name">PayPal</div>
+                        </div>
+                        <div class="payment-method" data-method="mobile-money">
+                            <div class="payment-icon" style="color: #6a11cb;">
+                                <i class="fas fa-mobile-alt"></i>
+                            </div>
+                            <div class="payment-name">Mobile Money</div>
+                        </div>
+                        <div class="payment-method" data-method="bank">
+                            <div class="payment-icon" style="color: #2e7d32;">
+                                <i class="fas fa-university"></i>
+                            </div>
+                            <div class="payment-name">Bank Transfer</div>
+                        </div>
+                        <div class="payment-method" data-method="crypto">
+                            <div class="payment-icon" style="color: #ff9800;">
+                                <i class="fab fa-bitcoin"></i>
+                            </div>
+                            <div class="payment-name">Cryptocurrency</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Credit Card Details -->
+                <div id="card-details" class="payment-details">
+                    <h3><i class="far fa-credit-card"></i> Card Payment</h3>
+                    <div class="form-group">
+                        <label for="card-number">Card Number</label>
+                        <input type="text" id="card-number" placeholder="1234 5678 9012 3456">
+                        <div class="card-icons">
+                            <i class="fab fa-cc-visa card-icon"></i>
+                            <i class="fab fa-cc-mastercard card-icon"></i>
+                            <i class="fab fa-cc-amex card-icon"></i>
+                            <i class="fab fa-cc-discover card-icon"></i>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="card-name">Cardholder Name</label>
+                        <input type="text" id="card-name" placeholder="John Doe">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="expiry">Expiry Date</label>
+                            <input type="text" id="expiry" placeholder="MM/YY">
+                        </div>
+                        <div class="form-group">
+                            <label for="cvv">CVV</label>
+                            <input type="text" id="cvv" placeholder="123">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PayPal Details -->
+                <div id="paypal-details" class="payment-details">
+                    <h3><i class="fab fa-paypal"></i> PayPal Payment</h3>
+                    <div class="form-group">
+                        <label for="paypal-email">PayPal Email</label>
+                        <input type="email" id="paypal-email" placeholder="your-email@example.com">
+                    </div>
+                    <div class="info-box">
+                        <h4><i class="fas fa-info-circle"></i> How PayPal works:</h4>
+                        <ol>
+                            <li>Enter your PayPal email address</li>
+                            <li>Click "Pay Now" to be redirected to PayPal</li>
+                            <li>Log in to your PayPal account</li>
+                            <li>Confirm the payment details</li>
+                            <li>You'll be redirected back to our site</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <!-- Mobile Money Details -->
+                <div id="mobile-money-details" class="payment-details">
+                    <h3><i class="fas fa-mobile-alt"></i> Mobile Money Payment</h3>
+                    
+                    <div class="form-group">
+                        <label>Select Provider</label>
+                        <div class="mobile-money-providers">
+                            <div class="provider" data-provider="mtn">
+                                <div class="provider-logo" style="color: var(--mtn-yellow);">
+                                    <i class="fas fa-signal"></i>
+                                </div>
+                                <div class="provider-name">MTN Mobile Money</div>
+                                <div class="provider-code">Dial *165#</div>
+                                <p style="margin-top: 10px; font-size: 0.9rem;">Available in Ghana, Uganda, Rwanda & more</p>
+                            </div>
+                            <div class="provider" data-provider="airtel">
+                                <div class="provider-logo" style="color: var(--airtel-red);">
+                                    <i class="fas fa-wifi"></i>
+                                </div>
+                                <div class="provider-name">Airtel Money</div>
+                                <div class="provider-code">Dial *185#</div>
+                                <p style="margin-top: 10px; font-size: 0.9rem;">Available in Kenya, Uganda, Tanzania & more</p>
+                            </div>
+                            <div class="provider" data-provider="orange">
+                                <div class="provider-logo" style="color: var(--orange);">
+                                    <i class="fas fa-broadcast-tower"></i>
+                                </div>
+                                <div class="provider-name">Orange Money</div>
+                                <div class="provider-code">Dial #144#</div>
+                                <p style="margin-top: 10px; font-size: 0.9rem;">Available in West & Central Africa</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="mobile-number">Your Mobile Number</label>
+                        <input type="text" id="mobile-number" placeholder="Enter your mobile number">
+                    </div>
+                    
+                    <div class="phone-number-display">
+                        <i class="fas fa-phone"></i> Payment will be processed to:
+                        <div id="merchant-number-display">Select a provider to see merchant number</div>
+                    </div>
+                    
+                    <div class="dial-code-display">
+                        <i class="fas fa-phone-alt"></i> Dial Code: <span id="current-dial-code">*165# or *185#</span>
+                    </div>
+                    
+                    <div class="info-box">
+                        <h4><i class="fas fa-lightbulb"></i> How to pay with Mobile Money:</h4>
+                        <ol>
+                            <li>Dial the code shown above on your mobile phone</li>
+                            <li>Select "Send Money" or "Make Payment" from the menu</li>
+                            <li>Enter the merchant number shown above</li>
+                            <li>Enter the amount to pay</li>
+                            <li>Enter your Mobile Money PIN to confirm</li>
+                            <li>You will receive a confirmation message</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <!-- Bank Transfer Details -->
+                <div id="bank-details" class="payment-details">
+                    <h3><i class="fas fa-university"></i> Bank Transfer</h3>
+                    <div class="form-group">
+                        <label for="bank-name">Bank Name</label>
+                        <input type="text" id="bank-name" placeholder="Enter bank name">
+                    </div>
+                    <div class="form-group">
+                        <label for="account-number">Account Number</label>
+                        <input type="text" id="account-number" placeholder="Enter account number">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="routing-number">Routing Number</label>
+                            <input type="text" id="routing-number" placeholder="Enter routing number">
+                        </div>
+                        <div class="form-group">
+                            <label for="account-type">Account Type</label>
+                            <select id="account-type">
+                                <option value="">Select account type</option>
+                                <option value="checking">Checking</option>
+                                <option value="savings">Savings</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="info-box">
+                        <h4><i class="fas fa-info-circle"></i> Important Information:</h4>
+                        <ol>
+                            <li>Transfer will be processed within 1-3 business days</li>
+                            <li>Use the transaction reference provided after submission</li>
+                            <li>Ensure you have sufficient funds in your account</li>
+                            <li>Contact your bank if you encounter any issues</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <!-- Cryptocurrency Details -->
+                <div id="crypto-details" class="payment-details">
+                    <h3><i class="fab fa-bitcoin"></i> Cryptocurrency Payment</h3>
+                    <div class="form-group">
+                        <label for="crypto-wallet">Wallet Address</label>
+                        <input type="text" id="crypto-wallet" placeholder="Enter your wallet address">
+                    </div>
+                    <div class="form-group">
+                        <label for="crypto-type">Cryptocurrency</label>
+                        <select id="crypto-type">
+                            <option value="bitcoin">Bitcoin (BTC)</option>
+                            <option value="ethereum">Ethereum (ETH)</option>
+                            <option value="usdt">Tether (USDT)</option>
+                            <option value="bnb">Binance Coin (BNB)</option>
+                        </select>
+                    </div>
+                    <div class="info-box">
+                        <h4><i class="fas fa-info-circle"></i> Important Information:</h4>
+                        <ol>
+                            <li>Send exact amount to the address provided after payment initiation</li>
+                            <li>Transaction may take 10-30 minutes to confirm</li>
+                            <li>Network fees are not included in the amount</li>
+                            <li>Ensure you're sending to the correct address</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <button id="pay-button" class="btn"><i class="fas fa-lock"></i> Pay Now</button>
+
+                <div id="success-message" class="success-message">
+                    <div class="success-icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <h3>Payment Successful!</h3>
+                    <p>Your payment has been processed successfully.</p>
+                    <p>Transaction ID: <span id="transaction-id">TXN-789456</span></p>
+                    <div style="margin-top: 20px; padding: 15px; background: white; border-radius: 8px; display: inline-block;">
+                        <p id="next-step-message"><strong>Next Step:</strong> Complete payment using the dial code</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="payment-summary">
+                <h2><i class="fas fa-receipt"></i> Order Summary</h2>
+                <div class="summary-item">
+                    <span>Product/Service</span>
+                    <span>Premium Subscription</span>
+                </div>
+                <div class="summary-item">
+                    <span>Quantity</span>
+                    <span>1</span>
+                </div>
+                <div class="summary-item">
+                    <span>Subtotal</span>
+                    <span id="subtotal">$50.00</span>
+                </div>
+                <div class="summary-item">
+                    <span>Tax</span>
+                    <span id="tax">$5.00</span>
+                </div>
+                <div class="summary-item">
+                    <span>Service Fee</span>
+                    <span id="fee">$1.50</span>
+                </div>
+                <div class="summary-total">
+                    <span>Total</span>
+                    <span id="total">$56.50</span>
+                </div>
+
+                <div class="instructions">
+                    <h3><i class="fas fa-info-circle"></i> Payment Instructions</h3>
+                    <ol>
+                        <li>Select your preferred payment method</li>
+                        <li>Fill in the required payment details</li>
+                        <li>Click "Pay Now" to process your payment</li>
+                        <li>Follow any additional instructions shown</li>
+                        <li>You'll receive a confirmation message</li>
+                    </ol>
+                </div>
+
+                <div style="margin-top: 30px; padding: 20px; background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%); border-radius: 10px;">
+                    <h3 style="margin-bottom: 10px; color: #1565c0;"><i class="fas fa-shield-alt"></i> Secure Payment</h3>
+                    <p style="font-size: 14px; color: #555;">
+                        Your payment information is encrypted and secure. We do not store your credit card details.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- USSD Simulation -->
+    <div class="ussd-simulation" id="ussd-simulation">
+        <div class="ussd-phone">
+            <div class="close-ussd" id="close-ussd">
+                <i class="fas fa-times"></i>
+            </div>
+            <div class="ussd-screen">
+                <div class="ussd-header" id="ussd-header">
+                    <!-- USSD header will be dynamically added here -->
+                </div>
+                <div class="ussd-content" id="ussd-content">
+                    <!-- USSD content will be dynamically added here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SMS Notification -->
+    <div class="sms-notification" id="sms-notification">
+        <div class="close-sms" id="close-sms">
+            <i class="fas fa-times"></i>
+        </div>
+        <div class="sms-header" id="sms-header">
+            <!-- SMS header will be dynamically added here -->
+        </div>
+        <div class="sms-body" id="sms-body">
+            <!-- SMS body will be dynamically added here -->
+        </div>
+        <div class="sms-time" id="sms-time">
+            <!-- SMS time will be dynamically added here -->
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Elements
+            const paymentMethods = document.querySelectorAll('.payment-method');
+            const providers = document.querySelectorAll('.provider');
+            const paymentDetails = document.querySelectorAll('.payment-details');
+            const amountInput = document.getElementById('amount');
+            const subtotalElement = document.getElementById('subtotal');
+            const taxElement = document.getElementById('tax');
+            const feeElement = document.getElementById('fee');
+            const totalElement = document.getElementById('total');
+            const payButton = document.getElementById('pay-button');
+            const successMessage = document.getElementById('success-message');
+            const transactionIdElement = document.getElementById('transaction-id');
+            const currentDialCodeElement = document.getElementById('current-dial-code');
+            const nextStepMessage = document.getElementById('next-step-message');
+            const ussdSimulation = document.getElementById('ussd-simulation');
+            const ussdHeader = document.getElementById('ussd-header');
+            const ussdContent = document.getElementById('ussd-content');
+            const closeUssd = document.getElementById('close-ussd');
+            const smsNotification = document.getElementById('sms-notification');
+            const smsHeader = document.getElementById('sms-header');
+            const smsBody = document.getElementById('sms-body');
+            const smsTime = document.getElementById('sms-time');
+            const closeSms = document.getElementById('close-sms');
+            const merchantNumberDisplay = document.getElementById('merchant-number-display');
+            const mobileNumberInput = document.getElementById('mobile-number');
+
+            // Merchant numbers
+            const merchantNumbers = {
+                mtn: '+256773917289',
+                airtel: '+256756706410',
+                orange: '+256700123456'
+            };
+
+            // Initialize with first payment method selected
+            paymentMethods[0].classList.add('active');
+            document.getElementById('card-details').classList.add('active');
+
+            // Payment method selection
+            paymentMethods.forEach(method => {
+                method.addEventListener('click', function() {
+                    // Remove active class from all methods
+                    paymentMethods.forEach(m => m.classList.remove('active'));
+                    // Add active class to clicked method
+                    this.classList.add('active');
+                    
+                    // Hide all payment details
+                    paymentDetails.forEach(detail => detail.classList.remove('active'));
+                    
+                    // Show selected payment details
+                    const methodType = this.getAttribute('data-method');
+                    document.getElementById(`${methodType}-details`).classList.add('active');
+                    
+                    // Update next step message
+                    if (methodType === 'mobile-money') {
+                        nextStepMessage.innerHTML = '<strong>Next Step:</strong> Complete payment using the dial code';
+                    } else if (methodType === 'paypal') {
+                        nextStepMessage.innerHTML = '<strong>Next Step:</strong> You will be redirected to PayPal';
+                    } else if (methodType === 'bank') {
+                        nextStepMessage.innerHTML = '<strong>Next Step:</strong> Complete the bank transfer using provided details';
+                    } else if (methodType === 'crypto') {
+                        nextStepMessage.innerHTML = '<strong>Next Step:</strong> Send cryptocurrency to the provided address';
+                    } else {
+                        nextStepMessage.innerHTML = '<strong>Next Step:</strong> Your payment has been processed';
+                    }
+                });
+            });
+
+            // Mobile money provider selection
+            providers.forEach(provider => {
+                provider.addEventListener('click', function() {
+                    // Remove active class from all providers
+                    providers.forEach(p => p.classList.remove('active'));
+                    // Add active class to clicked provider
+                    this.classList.add('active');
+                    
+                    // Update dial code display
+                    const providerType = this.getAttribute('data-provider');
+                    if (providerType === 'mtn') {
+                        currentDialCodeElement.textContent = '*165#';
+                        merchantNumberDisplay.innerHTML = `<strong>MTN Uganda: ${merchantNumbers.mtn}</strong>`;
+                    } else if (providerType === 'airtel') {
+                        currentDialCodeElement.textContent = '*185#';
+                        merchantNumberDisplay.innerHTML = `<strong>Airtel Uganda: ${merchantNumbers.airtel}</strong>`;
+                    } else if (providerType === 'orange') {
+                        currentDialCodeElement.textContent = '#144#';
+                        merchantNumberDisplay.innerHTML = `<strong>Orange Money: ${merchantNumbers.orange}</strong>`;
+                    }
+                });
+            });
+
+            // Update summary when amount changes
+            amountInput.addEventListener('input', updateSummary);
+
+            // Initial summary update
+            updateSummary();
+
+            // Payment processing
+            payButton.addEventListener('click', processPayment);
+
+            // Close USSD simulation
+            closeUssd.addEventListener('click', function() {
+                ussdSimulation.style.display = 'none';
+            });
+
+            // Close SMS notification
+            closeSms.addEventListener('click', function() {
+                smsNotification.style.display = 'none';
+            });
+
+            function updateSummary() {
+                const amount = parseFloat(amountInput.value) || 0;
+                const tax = amount * 0.1; // 10% tax
+                const fee = amount * 0.03; // 3% service fee
+                const total = amount + tax + fee;
+
+                subtotalElement.textContent = `$${amount.toFixed(2)}`;
+                taxElement.textContent = `$${tax.toFixed(2)}`;
+                feeElement.textContent = `$${fee.toFixed(2)}`;
+                totalElement.textContent = `$${total.toFixed(2)}`;
+            }
+
+            function processPayment() {
+                // Get selected payment method
+                const activeMethod = document.querySelector('.payment-method.active');
+                const methodType = activeMethod.getAttribute('data-method');
+                
+                // Basic validation
+                let isValid = true;
+                let errorMessage = '';
+                
+                if (methodType === 'card') {
+                    const cardNumber = document.getElementById('card-number').value;
+                    const cardName = document.getElementById('card-name').value;
+                    const expiry = document.getElementById('expiry').value;
+                    const cvv = document.getElementById('cvv').value;
+                    
+                    if (!cardNumber || !cardName || !expiry || !cvv) {
+                        isValid = false;
+                        errorMessage = 'Please fill in all card details';
+                    } else if (cardNumber.replace(/\s/g, '').length !== 16) {
+                        isValid = false;
+                        errorMessage = 'Please enter a valid 16-digit card number';
+                    }
+                } else if (methodType === 'paypal') {
+                    const paypalEmail = document.getElementById('paypal-email').value;
+                    
+                    if (!paypalEmail) {
+                        isValid = false;
+                        errorMessage = 'Please enter your PayPal email';
+                    } else if (!isValidEmail(paypalEmail)) {
+                        isValid = false;
+                        errorMessage = 'Please enter a valid email address';
+                    }
+                } else if (methodType === 'mobile-money') {
+                    const activeProvider = document.querySelector('.provider.active');
+                    
+                    if (!activeProvider) {
+                        isValid = false;
+                        errorMessage = 'Please select a mobile money provider';
+                    } else {
+                        const mobileNumber = mobileNumberInput.value;
+                        
+                        if (!mobileNumber) {
+                            isValid = false;
+                            errorMessage = 'Please enter your mobile number';
+                        } else if (mobileNumber.length < 10) {
+                            isValid = false;
+                            errorMessage = 'Please enter a valid mobile number';
+                        }
+                    }
+                } else if (methodType === 'bank') {
+                    const bankName = document.getElementById('bank-name').value;
+                    const accountNumber = document.getElementById('account-number').value;
+                    const routingNumber = document.getElementById('routing-number').value;
+                    const accountType = document.getElementById('account-type').value;
+                    
+                    if (!bankName || !accountNumber || !routingNumber || !accountType) {
+                        isValid = false;
+                        errorMessage = 'Please fill in all bank details';
+                    }
+                } else if (methodType === 'crypto') {
+                    const cryptoWallet = document.getElementById('crypto-wallet').value;
+                    const cryptoType = document.getElementById('crypto-type').value;
+                    
+                    if (!cryptoWallet) {
+                        isValid = false;
+                        errorMessage = 'Please enter your wallet address';
+                    }
+                }
+                
+                if (!isValid) {
+                    alert(`Payment Error: ${errorMessage}`);
+                    return;
+                }
+                
+                // Simulate payment processing
+                payButton.textContent = 'Processing...';
+                payButton.disabled = true;
+                
+                // Simulate API call delay
+                setTimeout(() => {
+                    // Generate random transaction ID
+                    const transactionId = 'TXN-' + Math.floor(100000 + Math.random() * 900000);
+                    transactionIdElement.textContent = transactionId;
+                    
+                    // If mobile money, show USSD simulation
+                    if (methodType === 'mobile-money') {
+                        showUssdSimulation(transactionId);
+                    } else {
+                        // Show success message for other payment methods
+                        successMessage.style.display = 'block';
+                        successMessage.scrollIntoView({ behavior: 'smooth' });
+                    }
+                    
+                    // Reset button
+                    payButton.textContent = 'Pay Now';
+                    payButton.disabled = false;
+                }, 2000);
+            }
+            
+            function showUssdSimulation(transactionId) {
+                // Clear previous content
+                ussdHeader.innerHTML = '';
+                ussdContent.innerHTML = '';
+                
+                // Get provider info
+                const provider = document.querySelector('.provider.active').getAttribute('data-provider');
+                let providerName = 'Mobile Money';
+                let ussdCode = '*165#';
+                let providerColor = '';
+                let merchantNumber = '';
+                
+                if (provider === 'mtn') {
+                    providerName = 'MTN Mobile Money';
+                    ussdCode = '*165#';
+                    providerColor = 'color: var(--mtn-yellow);';
+                    merchantNumber = merchantNumbers.mtn;
+                } else if (provider === 'airtel') {
+                    providerName = 'Airtel Money';
+                    ussdCode = '*185#';
+                    providerColor = 'color: var(--airtel-red);';
+                    merchantNumber = merchantNumbers.airtel;
+                } else if (provider === 'orange') {
+                    providerName = 'Orange Money';
+                    ussdCode = '#144#';
+                    providerColor = 'color: var(--orange);';
+                    merchantNumber = merchantNumbers.orange;
+                }
+                
+                // Set USSD header
+                ussdHeader.innerHTML = `<i class="fas fa-signal" style="${providerColor}"></i> ${providerName}`;
+                
+                // Create USSD flow
+                const ussdFlow = [
+                    `Welcome to ${providerName}`,
+                    '1. Send Money',
+                    '2. Pay Bill',
+                    '3. Airtime & Bundles',
+                    '4. My Account',
+                    '',
+                    'Enter choice: <span style="color: #ffcc00;">1</span>'
+                ];
+                
+                // Show USSD simulation
+                ussdSimulation.style.display = 'flex';
+                
+                // Animate USSD flow
+                let stepIndex = 0;
+                const animateUssdFlow = () => {
+                    if (stepIndex < ussdFlow.length) {
+                        const p = document.createElement('p');
+                        p.innerHTML = ussdFlow[stepIndex];
+                        ussdContent.appendChild(p);
+                        ussdContent.scrollTop = ussdContent.scrollHeight;
+                        stepIndex++;
+                        setTimeout(animateUssdFlow, 800);
+                    } else {
+                        // Continue with payment steps
+                        showPaymentSteps(providerName, transactionId, merchantNumber);
+                    }
+                };
+                
+                animateUssdFlow();
+            }
+            
+            function showPaymentSteps(providerName, transactionId, merchantNumber) {
+                const userNumber = mobileNumberInput.value || 'Your Number';
+                const amount = totalElement.textContent;
+                
+                const paymentSteps = [
+                    `Enter recipient number: <span style="color: #ffcc00;">${merchantNumber}</span>`,
+                    `Enter amount: <span style="color: #ffcc00;">${amount}</span>`,
+                    `Enter reference: <span style="color: #ffcc00;">${transactionId}</span>`,
+                    'Enter your PIN: <span style="color: #ffcc00;">****</span>',
+                    'Processing payment...',
+                    'Payment successful!',
+                    `You have sent ${amount} to Merchant (${merchantNumber}).`,
+                    `Transaction ID: ${transactionId}`,
+                    `Thank you for using ${providerName}`
+                ];
+                
+                let stepIndex = 0;
+                const animatePaymentSteps = () => {
+                    if (stepIndex < paymentSteps.length) {
+                        const p = document.createElement('p');
+                        p.innerHTML = paymentSteps[stepIndex];
+                        ussdContent.appendChild(p);
+                        ussdContent.scrollTop = ussdContent.scrollHeight;
+                        stepIndex++;
+                        
+                        // If this is the last step, show success and SMS
+                        if (stepIndex === paymentSteps.length) {
+                            setTimeout(() => {
+                                ussdSimulation.style.display = 'none';
+                                successMessage.style.display = 'block';
+                                successMessage.scrollIntoView({ behavior: 'smooth' });
+                                
+                                // Show SMS notification
+                                showSmsNotification(providerName, transactionId, userNumber);
+                            }, 2000);
+                        } else {
+                            setTimeout(animatePaymentSteps, 800);
+                        }
+                    }
+                };
+                
+                setTimeout(animatePaymentSteps, 1000);
+            }
+            
+            function showSmsNotification(providerName, transactionId, userNumber) {
+                // Set SMS content based on provider
+                let headerClass = '';
+                let headerText = '';
+                let bodyText = '';
+                const amount = totalElement.textContent;
+                
+                if (providerName.includes('MTN')) {
+                    headerClass = 'sms-mtn';
+                    headerText = '<i class="fas fa-signal"></i> MTN Mobile Money';
+                    bodyText = `You have sent ${amount} to Merchant (${merchantNumbers.mtn}). Your available balance is UGX 124,750. Transaction ID: ${transactionId}. Thank you for using MTN Mobile Money.`;
+                } else if (providerName.includes('Airtel')) {
+                    headerClass = 'sms-airtel';
+                    headerText = '<i class="fas fa-wifi"></i> Airtel Money';
+                    bodyText = `Payment of ${amount} to Merchant (${merchantNumbers.airtel}) was successful. Your new balance is UGX 89,250. Ref: ${transactionId}. Thank you for using Airtel Money.`;
+                } else if (providerName.includes('Orange')) {
+                    headerClass = 'sms-orange';
+                    headerText = '<i class="fas fa-broadcast-tower"></i> Orange Money';
+                    bodyText = `You have successfully sent ${amount} to Merchant. Your new balance is UGX 215,600. Transaction ID: ${transactionId}. Thank you for using Orange Money.`;
+                }
+                
+                // Set SMS content
+                smsHeader.className = `sms-header ${headerClass}`;
+                smsHeader.innerHTML = headerText;
+                smsBody.textContent = bodyText;
+                
+                // Set current time
+                const now = new Date();
+                smsTime.textContent = now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                
+                // Show SMS notification
+                smsNotification.style.display = 'block';
+                
+                // Auto-hide after 8 seconds
+                setTimeout(() => {
+                    smsNotification.style.display = 'none';
+                }, 8000);
+            }
+            
+            function isValidEmail(email) {
+                const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                return re.test(email);
+            }
+        });
+    </script>
+</body>
+</html>
